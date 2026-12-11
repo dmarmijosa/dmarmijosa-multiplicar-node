@@ -1,42 +1,27 @@
-//requireds
-const fs = require('fs');
-const colors = require('colors');
+const { mkdir, writeFile } = require('node:fs/promises');
+const { join } = require('node:path');
+const { styleText } = require('node:util');
 
-let listarTabla = (base, limite = 10) => {
-    console.log('================'.green);
-    console.log(`tabla de ${base}`.green);
-    console.log('================'.green);
-
-    for (let i = 1; i <= limite; i++) {
-        console.log(`${base} * ${i} = ${base*i}\n`);
-    }
-
-}
-
-
-let crearArchivo = (base, limite = 10) => {
-    return new Promise((resolve, reject) => {
-        if (!Number(base)) {
-            reject(`El valor introducido ${base} no es un numero`);
-            return;
-        }
-        let data = '';
-        for (let i = 1; i <= limite; i++) {
-            data += (`${base} * ${i} = ${base*i}\n`);
-        }
-
-        fs.writeFile(`tablas/tabla-${base}-al-${limite}.txt`, data, (err) => {
-            if (err) reject(err);
-            else
-                resolve(`tabla-${base}-al-${limite}.txt`);
-
-        });
-
+function generarFilas(base, limite) {
+    return Array.from({ length: limite }, (_valor, indiceFila) => {
+        const multiplicador = indiceFila + 1;
+        return `${base} * ${multiplicador} = ${base * multiplicador}`;
     });
 }
-module.exports = {
-    crearArchivo,
-    listarTabla
-    //aqui va las funciones
 
+function listarTabla(base, limite = 10) {
+    console.log(styleText('green', `================\ntabla de ${base}\n================`));
+    console.log(generarFilas(base, limite).join('\n\n'));
 }
+
+async function crearArchivo(base, limite = 10) {
+    const directorioTablas = 'tablas';
+    const nombreArchivo = `tabla-${base}-al-${limite}.txt`;
+    const contenidoTabla = generarFilas(base, limite).join('\n') + '\n';
+
+    await mkdir(directorioTablas, { recursive: true });
+    await writeFile(join(directorioTablas, nombreArchivo), contenidoTabla, 'utf8');
+    return nombreArchivo;
+}
+
+module.exports = { crearArchivo, listarTabla };
