@@ -1,21 +1,21 @@
-const { crearArchivo, listarTabla } = require('./multiplicar/multiplicar.js')
-const argv = require('./config/yargs').argv;
-const colors = require('colors');
+const { crearArchivo, listarTabla } = require('./multiplicar/multiplicar.js');
+const { crearAnalizador } = require('./config/yargs.js');
 
+async function ejecutar(argumentos) {
+    const opciones = crearAnalizador(argumentos).parse();
+    const [comando] = opciones._;
 
-let comando = argv._[0];
-switch (comando) {
-    case 'listar':
-        listarTabla(argv.base, argv.limite);
-        break;
-    case 'crear':
-        crearArchivo(argv.base, argv.limite)
-            .then(archivo => console.log(`Archivo crado: ${archivo.green}`))
-            .catch(e => console.log(e));
-        break;
-    default:
-        console.log('Comando no reconocido');
-        break;
+    if (!comando) return; // Yargs ya mostró la ayuda o el error de uso.
 
-
+    if (comando === 'listar') {
+        listarTabla(opciones.base, opciones.limite);
+    } else {
+        const nombreArchivo = await crearArchivo(opciones.base, opciones.limite);
+        console.log(`Archivo creado: ${nombreArchivo}`);
+    }
 }
+
+ejecutar(process.argv.slice(2)).catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+});
