@@ -1,5 +1,8 @@
 # Tablas de multiplicar
 
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Pruebas: node:test](https://img.shields.io/badge/pruebas-node%3Atest-339933)](https://nodejs.org/api/test.html)
+
 Requiere Node.js 22.13+ (rama 22) o Node.js 24+.
 
 ```sh
